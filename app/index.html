@@ -2,65 +2,106 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#112a42">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
   <title>Brújula | Asistente de estudio ITVER</title>
   <meta name="description" content="Asistente académico personalizado para estudiantes del ITVER.">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
+  <!-- Aguja de brújula: logo y avatar del asistente -->
+  <svg width="0" height="0" class="sr-only" aria-hidden="true">
+    <symbol id="needle" viewBox="0 0 24 24"><path d="M12 2.5 15 12h-6z" fill="currentColor"/><path d="M9 12h6l-3 9.5z" fill="var(--needle-tail,#163149)"/><circle cx="12" cy="12" r="1.4" fill="#fff"/></symbol>
+  </svg>
+
   <div class="app-shell">
     <header class="topbar">
-      <div class="brand"><div class="brand-mark" aria-hidden="true">✳</div><div><strong>brújula</strong><span>Proyecto IA · ITVER</span></div></div>
-      <div class="top-actions"><span id="modeBadge" class="mode-badge">Cargando…</span><button id="logoutBtn" class="text-button hidden" type="button">Salir</button></div>
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><svg><use href="#needle"/></svg></span>
+        <span class="brand-name">brújula</span>
+        <span class="brand-org">ITVER</span>
+      </div>
+      <div class="top-actions">
+        <span id="modeBadge" class="mode-badge">Cargando…</span>
+        <button id="logoutBtn" class="text-button hidden" type="button">Salir</button>
+      </div>
     </header>
 
     <main id="loginView" class="login-layout">
       <section class="intro-panel">
-        <div class="eyebrow"><span class="eyebrow-line"></span> TU ESPACIO PARA APRENDER</div>
-        <h1>Estudia con una guía hecha <em>para ti.</em></h1>
+        <h1>Estudia con una guía hecha <em>para ti</em></h1>
         <p>Resuelve dudas, organiza tus tareas y practica a tu ritmo. Brújula adapta sus sugerencias a los hábitos que compartiste en la encuesta.</p>
-        <div class="intro-features">
-          <div><span class="feature-icon">01</span><span><b>Una explicación clara</b><small>Para entender el tema, paso a paso.</small></span></div>
-          <div><span class="feature-icon">02</span><span><b>Un siguiente paso</b><small>Para convertir la duda en práctica.</small></span></div>
-          <div><span class="feature-icon">03</span><span><b>Tu propio contexto</b><small>Hábitos y recursos tomados en cuenta.</small></span></div>
-        </div>
-        <div class="deco" aria-hidden="true"><div class="deco-ring"></div><div class="deco-dot"></div><span>APRENDE<br>AVANZA<br>REPITE</span></div>
+        <ul class="intro-features">
+          <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2zM22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg><span><b>Una explicación clara</b>Para entender el tema, paso a paso</span></li>
+          <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span><b>Un siguiente paso</b>Para convertir la duda en práctica</span></li>
+          <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span><b>Tu propio contexto</b>Hábitos y recursos tomados en cuenta</span></li>
+        </ul>
+        <svg class="rose" viewBox="-200 -200 400 400" aria-hidden="true">
+          <circle r="186" class="rose-line"/>
+          <circle r="172" class="rose-ticks"/>
+          <circle r="112" class="rose-line"/>
+          <g class="rose-minor" transform="rotate(45)"><path d="M0-118 12-12 118 0 12 12 0 118-12 12-118 0-12-12z"/></g>
+          <g class="rose-major"><path d="M0-160 16-16 160 0 16 16 0 160-16 16-160 0-16-16z"/><path class="rose-fill" d="M0-160V0l-16-16zM160 0H0l16-16zM0 160V0l16 16zM-160 0H0l-16 16z"/></g>
+          <text y="-166" class="rose-n">N</text>
+        </svg>
       </section>
 
       <section class="login-side" aria-label="Ingreso al asistente">
         <div class="login-card">
-          <div class="card-icon" aria-hidden="true">✦</div>
-          <p class="overline">BIENVENIDO A BRÚJULA</p>
           <h2>Comencemos con tu perfil</h2>
           <p class="muted">Ingresa el número de control que registraste en la encuesta para recibir sugerencias personalizadas.</p>
           <form id="loginForm">
             <label for="controlInput">Número de control</label>
             <input id="controlInput" name="control" inputmode="numeric" pattern="[0-9]+" maxlength="20" autocomplete="off" placeholder="Escribe tu número de control" required>
             <p id="loginError" class="form-error" role="alert" aria-live="polite"></p>
-            <button class="primary-button" type="submit">Entrar al chat <span aria-hidden="true">✦</span></button>
+            <button class="primary-button" type="submit">Entrar al chat <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
           </form>
-          <div class="card-note"><span aria-hidden="true">◌</span> Este acceso es para el prototipo de investigación.</div>
+          <div class="card-note">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            <p>Tu número se usa para encontrar tu perfil y no se envía al modelo de IA. Este acceso es para el prototipo de investigación.</p>
+          </div>
         </div>
-        <p class="login-foot">Tu número se usa para encontrar tu perfil y no se envía al modelo de IA.</p>
       </section>
     </main>
 
     <main id="chatView" class="chat-layout hidden">
-      <aside class="profile-panel">
-        <div class="profile-top"><div class="avatar" aria-hidden="true">E</div><div><p class="overline">TU ESPACIO</p><h2>Hola, estudiante</h2></div></div>
-        <p class="profile-intro">Estas son algunas de las respuestas que ayudan a adaptar tus recomendaciones.</p>
-        <div class="profile-section"><h3>Tu perfil de estudio</h3><div id="profileItems" class="profile-items"></div></div>
-        <div class="sidebar-note"><span class="note-spark" aria-hidden="true">✳</span><p>Las preferencias orientan la explicación. Siempre puedes pedir otra forma de aprender un tema.</p></div>
+      <div id="sheetBackdrop" class="sheet-backdrop" hidden></div>
+      <aside id="profilePanel" class="profile-panel" aria-labelledby="profileTitle">
+        <div class="profile-head">
+          <h2 id="profileTitle">Tu perfil de estudio</h2>
+          <button id="profileClose" class="icon-button profile-close" type="button" aria-label="Cerrar perfil"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        </div>
+        <p class="profile-intro">Algunas de tus respuestas a la encuesta que ayudan a adaptar las recomendaciones</p>
+        <ul id="profileItems" class="profile-items"></ul>
+        <p class="sidebar-note">Las preferencias orientan la explicación. Siempre puedes pedir otra forma de aprender un tema.</p>
       </aside>
 
       <section class="chat-main" aria-label="Conversación de estudio">
-        <div class="chat-header"><div><p class="overline">ASISTENTE ACADÉMICO</p><h2>Tu chat de estudio</h2></div><span class="scope-pill"><span></span> Sólo temas de estudio</span></div>
+        <div class="chat-header">
+          <button id="profileBtn" class="ghost-button profile-toggle" type="button" aria-controls="profilePanel" aria-expanded="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Tu perfil</button>
+          <div class="chat-title">
+            <h2>Tu chat de estudio</h2>
+            <span class="scope"><span class="dot" aria-hidden="true"></span>Solo temas de estudio</span>
+          </div>
+        </div>
         <div id="messages" class="messages" role="log" aria-live="polite"></div>
-        <div id="suggestions" class="suggestions"><span>PUEDES EMPEZAR CON</span><div class="suggestion-list"><button type="button" data-prompt="Ayúdame a organizar mi estudio para un examen">Planear un examen</button><button type="button" data-prompt="Explícame un concepto de programación paso a paso">Entender programación</button><button type="button" data-prompt="¿Cómo puedo concentrarme mejor al estudiar?">Mejorar concentración</button></div></div>
-        <form id="chatForm" class="composer"><label class="sr-only" for="chatInput">Escribe tu pregunta de estudio</label><textarea id="chatInput" rows="1" maxlength="2000" placeholder="Pregúntame sobre una materia, tarea o hábito de estudio…" required></textarea><button id="sendBtn" type="submit" aria-label="Enviar mensaje">✦</button></form>
-        <p class="composer-foot">Brújula puede equivocarse. Comprueba las respuestas importantes con tus materiales de clase.</p>
+        <div class="composer-wrap">
+          <div id="suggestions" class="suggestions">
+            <span>Puedes empezar con</span>
+            <div class="suggestion-list">
+              <button type="button" data-prompt="Ayúdame a organizar mi estudio para un examen">Planear un examen</button>
+              <button type="button" data-prompt="Explícame un concepto de programación paso a paso">Entender programación</button>
+              <button type="button" data-prompt="¿Cómo puedo concentrarme mejor al estudiar?">Mejorar concentración</button>
+            </div>
+          </div>
+          <form id="chatForm" class="composer">
+            <label class="sr-only" for="chatInput">Escribe tu pregunta de estudio</label>
+            <textarea id="chatInput" rows="1" maxlength="2000" placeholder="Escribe tu duda de estudio" required></textarea>
+            <button id="sendBtn" type="submit" aria-label="Enviar mensaje"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+          </form>
+          <p class="composer-foot">Brújula puede equivocarse. Comprueba las respuestas importantes con tus materiales de clase.</p>
+        </div>
       </section>
     </main>
   </div>

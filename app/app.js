@@ -68,41 +68,46 @@ function backToLogin(message) {
 }
 
 function setView(loggedIn) {
+  toggleProfile(false);
   $('loginView').classList.toggle('hidden', loggedIn);
   $('chatView').classList.toggle('hidden', !loggedIn);
   $('logoutBtn').classList.toggle('hidden', !loggedIn);
 }
 
+// Hoja de perfil (solo visible como hoja en pantallas angostas, ver style.css)
+function toggleProfile(open) {
+  $('chatView').classList.toggle('sheet-open', open);
+  $('sheetBackdrop').hidden = !open;
+  $('profileBtn').setAttribute('aria-expanded', String(open));
+  if (open) $('profileClose').focus();
+  else if (document.activeElement && $('profilePanel').contains(document.activeElement)) $('profileBtn').focus();
+}
+
 function fillProfile(profile) {
-  $('profileItems').replaceChildren();
   const items = [profile.semestre, ...profile.habitos.slice(0, 3), ...profile.preferencias.slice(0, 2), ...profile.recursos.slice(0, 1)];
-  for (const item of items) {
-    const row = document.createElement('div');
-    row.className = 'profile-item';
-    const icon = document.createElement('span'); icon.textContent = '✦';
-    const label = document.createElement('div'); label.textContent = item;
-    row.append(icon, label);
-    $('profileItems').append(row);
-  }
+  $('profileItems').replaceChildren(...items.map((item) => el('li', '', item)));
+}
+
+function needle() {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+  use.setAttribute('href', '#needle');
+  svg.append(use);
+  return svg;
 }
 
 function addMessage(role, content) {
-  const item = document.createElement('article');
-  item.className = `message ${role}`;
-  const icon = document.createElement('div');
-  icon.className = 'message-icon';
-  icon.setAttribute('aria-hidden', 'true');
-  icon.textContent = role === 'user' ? 'T' : '✳';
-  const body = document.createElement('div');
-  body.className = 'message-body';
-  const meta = document.createElement('p');
-  meta.className = 'message-meta';
-  meta.textContent = role === 'user' ? 'Tú' : 'Brújula';
-  const bubble = document.createElement('div');
-  bubble.className = 'bubble';
-  bubble.textContent = content;
-  body.append(meta, bubble);
-  item.append(icon, body);
+  const item = el('article', `message ${role}`);
+  const body = el('div', 'message-body');
+  const meta = el('p', role === 'user' ? 'sr-only' : 'message-meta', role === 'user' ? 'Tú' : 'Brújula');
+  body.append(meta, el('div', 'bubble', content));
+  if (role !== 'user') {
+    const icon = el('div', 'message-icon');
+    icon.setAttribute('aria-hidden', 'true');
+    icon.append(needle());
+    item.append(icon);
+  }
+  item.append(body);
   $('messages').append(item);
   $('messages').scrollTop = $('messages').scrollHeight;
   return item;
@@ -114,7 +119,7 @@ function beginChat(profile) {
   $('messages').replaceChildren();
   fillProfile(profile);
   setView(true);
-  addMessage('assistant', '¡Hola! Soy Brújula, tu asistente de estudio. Puedo ayudarte a comprender temas, planear sesiones, practicar para un examen o resolver dudas de programación paso a paso. ¿Qué estás estudiando hoy?');
+  addMessage('assistant', 'Soy Brújula, tu asistente de estudio. Puedo ayudarte a comprender temas, planear sesiones, practicar para un examen o resolver dudas de programación paso a paso. ¿Qué estás estudiando hoy?');
   $('chatInput').focus();
 }
 
@@ -147,17 +152,22 @@ async function sendMessage(value) {
   $('sendBtn').disabled = true;
   $('suggestions').classList.add('hidden');
   $('chatInput').value = '';
+  growInput();
   addMessage('user', message);
-  const waiting = addMessage('assistant', 'Estoy preparando una respuesta…');
+  const waiting = addMessage('assistant', 'Preparando tu respuesta');
+  waiting.querySelector('.bubble').classList.add('pending');
   try {
     const result = await request('/api/chat', { message }, true);
     const bubble = waiting.querySelector('.bubble');
+    bubble.classList.remove('pending');
     bubble.textContent = result.answer;
     if (result.contactos?.length) bubble.before(contactsBlock(result.contactos)); // en crisis, antes del texto
     if (result.plan?.sesiones?.length) bubble.after(planBlock(result.plan));
   } catch (error) {
     if (error.status === 401) { backToLogin('Tu sesión terminó. Vuelve a ingresar.'); return; }
-    waiting.querySelector('.bubble').textContent = error.message; // incluye el 429 como mensaje del asistente
+    const bubble = waiting.querySelector('.bubble');
+    bubble.classList.remove('pending');
+    bubble.textContent = error.message; // incluye el 429 como mensaje del asistente
   } finally {
     state.busy = false;
     $('sendBtn').disabled = false;
@@ -169,6 +179,17 @@ async function sendMessage(value) {
 $('chatForm').addEventListener('submit', (event) => { event.preventDefault(); sendMessage($('chatInput').value); });
 $('chatInput').addEventListener('keydown', (event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); sendMessage(event.target.value); } });
 document.querySelectorAll('[data-prompt]').forEach((button) => button.addEventListener('click', () => sendMessage(button.dataset.prompt)));
+
+function growInput() {
+  const input = $('chatInput');
+  input.style.height = 'auto';
+  input.style.height = `${Math.min(input.scrollHeight, 160)}px`;
+}
+$('chatInput').addEventListener('input', growInput);
+$('profileBtn').addEventListener('click', () => toggleProfile(true));
+$('profileClose').addEventListener('click', () => toggleProfile(false));
+$('sheetBackdrop').addEventListener('click', () => toggleProfile(false));
+document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && $('chatView').classList.contains('sheet-open')) toggleProfile(false); });
 
 fetch('/api/status').then((r) => r.json()).then((data) => {
   $('modeBadge').textContent = data.modo === 'api' ? data.modelo.replace(/^claude-(\w)(\w*)-(\d+)-(\d+)$/, (_, a, b, x, y) => `${a.toUpperCase()}${b} ${x}.${y}`) : 'Demostración';

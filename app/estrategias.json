@@ -1,0 +1,299 @@
+{
+  "version": "0.1-ejemplo",
+  "ejemplo": true,
+  "aviso": "Fichas de ejemplo para el prototipo. Las fuentes son reales, pero la redacción no tiene revisión académica. Reemplazar o revisar antes de usarlas con estudiantes reales.",
+  "situaciones": ["preparar_examen", "proyecto_o_entrega", "concentracion", "entender_tema", "programacion_y_errores", "memorizar", "poca_conexion", "motivacion_y_presion"],
+  "claves_de_perfil": ["visual", "verbal", "secuencial", "global", "estudia_ultimo_momento", "distraccion_celular", "bloqueo_por_presion", "repite_metodo", "conexion_intermitente", "sin_equipo_propio", "prefiere_solo", "prefiere_companeros", "videotutoriales"],
+  "fichas": [
+    {
+      "id": "practica-distribuida",
+      "titulo": "Práctica distribuida",
+      "situaciones": ["preparar_examen", "memorizar"],
+      "cuando_usar": "Hay al menos 3 días antes del examen y el alumno suele estudiar todo junto al final.",
+      "accion": "Divide el temario en sesiones cortas repartidas en varios días y regresa a cada tema al menos dos veces, con uno o más días de separación.",
+      "justificacion": "Repartir el estudio en el tiempo produce mejor retención que la misma cantidad de horas concentrada en un día.",
+      "fuente": "Cepeda, N. J., et al. (2006). Distributed practice in verbal recall tasks: A review and quantitative synthesis. Psychological Bulletin, 132(3).",
+      "ajuste_por_perfil": {
+        "estudia_ultimo_momento": "Empieza con algo pequeño: solo 20 minutos hoy y 20 pasado mañana del mismo tema.",
+        "secuencial": "Sigue el orden del curso, pero agenda el repaso del tema 1 mientras avanzas al 3."
+      },
+      "ejemplo": true,
+      "revisada_por": null
+    },
+    {
+      "id": "recuperacion-activa",
+      "titulo": "Recuperación activa",
+      "situaciones": ["preparar_examen", "memorizar", "entender_tema"],
+      "cuando_usar": "El alumno repasa releyendo apuntes o subrayando.",
+      "accion": "Cierra los apuntes y responde de memoria 3 a 5 preguntas del tema; después revisa qué fallaste y vuelve a intentarlo más tarde.",
+      "justificacion": "Recordar sin mirar fortalece la memoria más que releer, aunque se sienta más difícil.",
+      "fuente": "Roediger, H. L., & Karpicke, J. D. (2006). Test-enhanced learning. Psychological Science, 17(3).",
+      "ajuste_por_perfil": {
+        "visual": "Responde dibujando de memoria el diagrama o esquema del tema y compáralo con el original.",
+        "repite_metodo": "Si releer no te funcionó en el parcial, este cambio de método es el que más suele ayudar."
+      },
+      "ejemplo": true,
+      "revisada_por": null
+    },
+    {
+      "id": "practica-intercalada",
+      "titulo": "Práctica intercalada",
+      "situaciones": ["preparar_examen", "entender_tema"],
+      "cuando_usar": "Materias de problemas (matemáticas, física, algoritmos) donde el examen mezcla tipos de ejercicio.",
+      "accion": "En lugar de resolver 10 ejercicios del mismo tipo seguidos, mezcla ejercicios de 2 o 3 temas y decide en cada uno qué método aplicar.",
+      "justificacion": "Mezclar tipos de problema obliga a elegir el método, que es justo lo que pide el examen.",
+      "fuente": "Rohrer, D., & Taylor, K. (2007). The shuffling of mathematics problems improves learning. Instructional Science, 35(6).",
+      "ajuste_por_perfil": {
+        "secuencial": "Primero domina cada tema por separado; intercala solo en el repaso final."
+      },
+      "ejemplo": true,
+      "revisada_por": null
+    },
+    {
+      "id": "ejemplo-resuelto-y-similar",
+      "titulo": "Ejemplo resuelto y luego uno similar",
+      "situaciones": ["entender_tema", "preparar_examen", "programacion_y_errores"],
+      "cuando_usar": "El alumno no sabe ni cómo empezar un tipo de problema.",
+      "accion": "Estudia un ejemplo resuelto paso a paso, explica con tus palabras por qué se hace cada paso y resuelve sin ayuda uno parecido.",
+      "justificacion": "Los ejemplos resueltos reducen la carga mental al aprender algo nuevo; el ejercicio similar comprueba que sí se entendió.",
+      "fuente": "Sweller, J., & Cooper, G. A. (1985). The use of worked examples as a substitute for problem solving in learning algebra. Cognition and Instruction, 2(1).",
+      "ajuste_por_perfil": {
+        "videotutoriales": "Si usas un video, páusalo antes de cada paso e intenta adivinar qué sigue.",
+        "visual": "Anota cada paso en una columna y la razón en otra, como tabla."
+      },
+      "ejemplo": true,
+      "revisada_por": null
+    },
+    {
+      "id": "autoexplicacion",
+      "titulo": "Explicarte a ti mismo",
+      "situaciones": ["entender_tema"],
+      "cuando_usar": "El alumno lee o ve la explicación pero siente que no le queda claro.",
+      "accion": "Después de cada párrafo o paso, escribe una frase: qué significa y cómo se conecta con lo anterior.",
+      "justificacion": "Generar explicaciones propias mejora la comprensión frente a solo leer.",
+      "fuente": "Chi, M. T. H., et al. (1994). Eliciting self-explanations improves understanding. Cognitive Science, 18(3).",
+      "ajuste_por_perfil": {
+        "verbal": "Explícalo en voz alta, como si dieras la clase.",
+        "global": "Antes de los detalles, escribe en dos líneas para qué sirve el tema completo."
+      },
+      "ejemplo": true,
+      "revisada_por": null
+    },
+    {
+      "id": "explicar-con-palabras-simples",
+      "titulo": "Explicarlo con palabras simples",
+      "situaciones": ["entender_tema", "preparar_examen"],
+      "cuando_usar": "El alumno cree que entiende un concepto pero no sabe si podría explicarlo.",
+      "accion": "Escribe una explicación del concepto como para alguien de primer semestre; donde te atores o uses una palabra técnica sin explicarla, ahí está tu hueco.",
+      "justificacion": "Explicar con palabras propias revela lo que no se entiende; se relaciona con la autoexplicación.",
+      "fuente": "Divulgación (técnica atribuida a Richard Feynman); base relacionada: Chi et al. (1994), Cognitive Science, 18(3).",
+      "ajuste_por_perfil": {
+        "prefiere_companeros": "Explícaselo a un compañero y pídele que te haga una pregunta difícil."
+      },
+      "ejemplo": true,
+      "revisada_por": null
+    },
+    {
+      "id": "esquema-y-palabras",
+      "titulo": "Esquema más explicación",
+      "situaciones": ["entender_tema", "memorizar"],
+      "cuando_usar": "Temas teóricos con muchas partes relacionadas.",
+      "accion": "Haz un esquema o mapa con las ideas principales y sus relaciones, y escribe junto a cada flecha una frase corta que explique la relación.",
+      "justificacion": "Combinar imagen y palabras ayuda más que cualquiera de las dos por separado.",
+      "fuente": "Mayer, R. E. (2009). Multimedia Learning (2.ª ed.). Cambridge University Press.",
+      "ajuste_por_perfil": {
+        "visual": "Empieza por el dibujo y luego añade las frases.",
+        "verbal": "Empieza por un resumen escrito y conviértelo después en esquema."
+      },
+      "ejemplo": true,
+      "revisada_por": null
+    },
+    {
+      "id": "mapa-conceptual",
+      "titulo": "Mapa conceptual del tema",
+      "situaciones": ["entender_tema", "preparar_examen"],
+      "cuando_usar": "Antes de un examen de una unidad completa, para ver el panorama.",
+      "accion": "Pon el concepto central arriba, debajo los conceptos que dependen de él, y une cada par con una flecha y un verbo (causa, es parte de, se calcula con).",
+      "justificacion": "Hacer explícitas las relaciones entre conceptos ayuda a organizar lo aprendido.",
+      "fuente": "Novak, J. D., & Cañas, A. J. (2008). The theory underlying concept maps and how to construct and use them. Technical Report IHMC CmapTools 2006-01 Rev 2008-01.",
+      "ajuste_por_perfil": {
+        "global": "Úsalo al inicio para ver el panorama y luego profundiza rama por rama.",
+        "secuencial": "Constrúyelo al final, tema por tema, como repaso."
+      },
+      "ejemplo": true,
+      "revisada_por": null
+    },
+    {
+      "id": "notas-cornell",
+      "titulo": "Apuntes en formato Cornell",
+      "situaciones": ["memorizar", "preparar_examen"],
+      "cuando_usar": "El alumno tiene apuntes largos que no sabe cómo repasar.",
+      "accion": "Divide la hoja: a la derecha los apuntes, a la izquierda preguntas clave y abajo un resumen de 2 líneas. Para repasar, tapa la derecha y responde las preguntas.",
+      "justificacion": "Convierte los apuntes en un banco de preguntas para practicar la recuperación.",
+      "fuente": "Pauk, W., & Owens, R. J. Q. (2010). How to Study in College (10.ª ed.). Wadsworth.",
+      "ajuste_por_perfil": {
+        "sin_equipo_propio": "Funciona igual en papel; no necesitas computadora."
+      },
+      "ejemplo": true,
+      "revisada_por": null
+    },
+    {
+      "id": "dividir-proyecto",
+      "titulo": "Dividir un proyecto en entregas pequeñas",
+      "situaciones": ["proyecto_o_entrega", "motivacion_y_presion"],
+      "cuando_usar": "Un proyecto grande o una entrega que el alumno no sabe por dónde empezar.",
+      "accion": "Escribe la meta final, divídela en tareas de 25 a 40 minutos y fija una entrega intermedia verificable (algo que funcione o se pueda mostrar) para dentro de 2 o 3 días.",
+      "justificacion": "Las tareas grandes y vagas favorecen la postergación; las pequeñas y concretas facilitan empezar.",
+      "fuente": "Steel, P. (2007). The nature of procrastination. Psychological Bulletin, 133(1).",
+      "ajuste_por_perfil": {
+        "bloqueo_por_presion": "Haz hoy solo la primera tarea, la más fácil; el objetivo es empezar, no terminar.",
+        "global": "Dibuja primero el resultado final completo y luego córtalo en piezas."
+      },
+      "ejemplo": true,
+      "revisada_por": null
+    },
+    {
+      "id": "si-entonces",
+      "titulo": "Plan «si… entonces…»",
+      "situaciones": ["proyecto_o_entrega", "motivacion_y_presion", "concentracion"],
+      "cuando_usar": "El alumno sabe qué tiene que hacer pero no lo empieza.",
+      "accion": "Escribe una frase con cuándo, dónde y qué: «Si son las 5 de la tarde y estoy en mi escritorio, entonces abro el ejercicio 3».",
+      "justificacion": "Decidir de antemano cuándo y dónde se hará algo aumenta la probabilidad de hacerlo.",
+      "fuente": "Gollwitzer, P. M. (1999). Implementation intentions: Strong effects of simple plans. American Psychologist, 54(7).",
+      "ajuste_por_perfil": {
+        "estudia_ultimo_momento": "Pon el primer «si… entonces…» para mañana, no para el día anterior al examen."
+      },
+      "ejemplo": true,
+      "revisada_por": null
+    },
+    {
+      "id": "celular-fuera",
+      "titulo": "Celular fuera de la habitación",
+      "situaciones": ["concentracion"],
+      "cuando_usar": "El alumno se distrae con redes sociales o notificaciones.",
+      "accion": "Antes de estudiar, deja el celular en otra habitación (no solo boca abajo) o pídele a alguien que lo guarde durante la sesión.",
+      "justificacion": "La sola presencia del celular cerca reduce la capacidad de atención disponible, aunque no se use.",
+      "fuente": "Ward, A. F., Duke, K., Gneezy, A., & Bos, M. W. (2017). Brain drain: The mere presence of one's own smartphone reduces available cognitive capacity. Journal of the Association for Consumer Research, 2(2).",
+      "ajuste_por_perfil": {
+        "distraccion_celular": "Es tu distractor principal: esta es la primera acción a probar.",
+        "videotutoriales": "Si estudias con videos, descárgalos antes y usa la computadora, no el celular."
+      },
+      "ejemplo": true,
+      "revisada_por": null
+    },
+    {
+      "id": "bloques-con-pausas",
+      "titulo": "Bloques de trabajo con pausas",
+      "situaciones": ["concentracion", "motivacion_y_presion"],
+      "cuando_usar": "El alumno pierde la concentración o le cuesta empezar sesiones largas.",
+      "accion": "Trabaja 25 minutos en una sola tarea, descansa 5 y repite; cada 4 bloques toma una pausa de 15 a 30 minutos.",
+      "justificacion": "Un bloque corto con fin definido facilita empezar y sostener la atención.",
+      "fuente": "Cirillo, F. (2018). The Pomodoro Technique. Currency.",
+      "ajuste_por_perfil": {
+        "bloqueo_por_presion": "Comprométete solo con un bloque; si al terminar quieres seguir, sigue.",
+        "distraccion_celular": "Usa un temporizador de cocina o de la computadora, no el del celular."
+      },
+      "ejemplo": true,
+      "revisada_por": null
+    },
+    {
+      "id": "reducir-interrupciones",
+      "titulo": "Preparar el lugar de estudio",
+      "situaciones": ["concentracion"],
+      "cuando_usar": "El alumno se distrae por ruido o interrupciones de su entorno.",
+      "accion": "Avisa a tu familia o a quien viva contigo tu horario de estudio, elige el lugar más tranquilo disponible y ten a la mano todo lo que necesitas antes de empezar.",
+      "justificacion": "Las interrupciones fragmentan la atención y cuesta tiempo retomar la tarea.",
+      "fuente": "Dunlosky, J., et al. (2013). Improving students' learning with effective learning techniques. Psychological Science in the Public Interest, 14(1). (Marco general; la recomendación concreta es de ejemplo.)",
+      "ajuste_por_perfil": {
+        "prefiere_companeros": "Una sala de estudio o la biblioteca con un compañero puede servirte de lugar fijo."
+      },
+      "ejemplo": true,
+      "revisada_por": null
+    },
+    {
+      "id": "depurar-paso-a-paso",
+      "titulo": "Depurar como un experimento",
+      "situaciones": ["programacion_y_errores"],
+      "cuando_usar": "El código falla y el alumno cambia cosas al azar.",
+      "accion": "Reproduce el error, lee el mensaje completo y la línea que señala, formula una hipótesis de por qué falla y cambia una sola cosa para probarla.",
+      "justificacion": "Tratar el error con hipótesis y pruebas aisladas encuentra la causa más rápido que los cambios al azar.",
+      "fuente": "Zeller, A. (2009). Why Programs Fail: A Guide to Systematic Debugging (2.ª ed.). Morgan Kaufmann.",
+      "ajuste_por_perfil": {
+        "secuencial": "Sigue el programa línea por línea desde la entrada hasta el error."
+      },
+      "ejemplo": true,
+      "revisada_por": null
+    },
+    {
+      "id": "explicar-el-codigo",
+      "titulo": "Explicar el código línea por línea",
+      "situaciones": ["programacion_y_errores", "entender_tema"],
+      "cuando_usar": "El alumno lleva rato atorado con un error o no entiende un código que le dieron.",
+      "accion": "Explica en voz alta (a un compañero o a un objeto) qué hace cada línea y qué valor tiene cada variable en ese punto. Donde tu explicación no coincida con lo que pasa, está el error.",
+      "justificacion": "Verbalizar cada paso obliga a revisar supuestos que se dan por buenos al leer en silencio.",
+      "fuente": "Hunt, A., & Thomas, D. (1999). The Pragmatic Programmer. Addison-Wesley.",
+      "ajuste_por_perfil": {
+        "visual": "Haz una tabla con el valor de cada variable en cada línea.",
+        "prefiere_solo": "Funciona igual explicándoselo a un objeto, sin nadie más."
+      },
+      "ejemplo": true,
+      "revisada_por": null
+    },
+    {
+      "id": "caso-minimo",
+      "titulo": "Reducir el error al caso mínimo",
+      "situaciones": ["programacion_y_errores"],
+      "cuando_usar": "El error aparece en un programa grande y no se sabe qué parte lo causa.",
+      "accion": "Copia el código a un archivo aparte y quita partes mientras el error siga apareciendo, hasta quedarte con las pocas líneas que lo producen.",
+      "justificacion": "Aislar el caso mínimo separa la causa de todo lo que no tiene que ver.",
+      "fuente": "Zeller, A. (2009). Why Programs Fail: A Guide to Systematic Debugging (2.ª ed.). Morgan Kaufmann.",
+      "ajuste_por_perfil": {},
+      "ejemplo": true,
+      "revisada_por": null
+    },
+    {
+      "id": "estudio-sin-conexion",
+      "titulo": "Preparar material para estudiar sin conexión",
+      "situaciones": ["poca_conexion"],
+      "cuando_usar": "El alumno tiene internet intermitente o compartido.",
+      "accion": "Cuando tengas buena conexión (en la escuela, por ejemplo), descarga los PDF, videos y ejercicios de la semana y deja lista una lista de dudas para resolver la próxima vez que te conectes.",
+      "justificacion": "Separar el momento de descargar del de estudiar evita que la conexión corte la sesión.",
+      "fuente": "Recomendación de ejemplo basada en los resultados del protocolo del proyecto (44.7 % con alguna limitación de acceso).",
+      "ajuste_por_perfil": {
+        "videotutoriales": "Descarga los videos en baja resolución para que pesen menos.",
+        "conexion_intermitente": "Planea tus sesiones con video para los días que tengas buena conexión."
+      },
+      "ejemplo": true,
+      "revisada_por": null
+    },
+    {
+      "id": "estudio-en-papel",
+      "titulo": "Estudiar en papel",
+      "situaciones": ["poca_conexion", "memorizar"],
+      "cuando_usar": "El alumno depende del equipo de la escuela o de cibercafés.",
+      "accion": "Usa el tiempo en la computadora para imprimir o copiar ejercicios y resúmenes; en casa practica en papel con tarjetas de pregunta y respuesta.",
+      "justificacion": "Las tarjetas permiten practicar la recuperación sin ningún dispositivo.",
+      "fuente": "Dunlosky, J., et al. (2013). Psychological Science in the Public Interest, 14(1) (la práctica con preguntas es de las técnicas mejor evaluadas).",
+      "ajuste_por_perfil": {
+        "sin_equipo_propio": "Esta ficha está pensada para tu situación.",
+        "visual": "Pon un diagrama de un lado de la tarjeta y su explicación del otro."
+      },
+      "ejemplo": true,
+      "revisada_por": null
+    },
+    {
+      "id": "revisar-el-metodo",
+      "titulo": "Revisar el método después de un examen",
+      "situaciones": ["motivacion_y_presion", "preparar_examen"],
+      "cuando_usar": "El alumno sacó una calificación baja y piensa estudiar igual pero más horas.",
+      "accion": "Revisa el examen: marca qué preguntas fallaste y por qué (no lo estudié, lo estudié pero no lo recordé, no entendí la pregunta). Cambia una cosa del método para el siguiente parcial según esa causa.",
+      "justificacion": "Analizar la causa del resultado y ajustar la estrategia es parte del aprendizaje autorregulado; más horas con el mismo método no corrige la causa.",
+      "fuente": "Zimmerman, B. J. (2002). Becoming a self-regulated learner: An overview. Theory Into Practice, 41(2).",
+      "ajuste_por_perfil": {
+        "repite_metodo": "Tu respuesta en la encuesta indica que sueles subir horas: prueba cambiar el cómo antes que el cuánto."
+      },
+      "ejemplo": true,
+      "revisada_por": null
+    }
+  ]
+}

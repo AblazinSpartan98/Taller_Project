@@ -5,3 +5,18 @@
 __pycache__/
 *.pyc
 .venv/
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Harness de desarrollo (Claude Code). No forma parte de la aplicación web:
+# se queda solo en la máquina local y nunca se versiona.
+# ─────────────────────────────────────────────────────────────────────────────
+CLAUDE.md
+.claude/
+.notas/
+.impeccable/
+.playwright-cli/
+
+# Árbol de conocimiento para desarrollo agéntico: local, no se versiona.
+# Solo el protocolo de investigación de docs/ forma parte del repo.
+/docs/*
+!/docs/protocolo-y-resultados.pdf

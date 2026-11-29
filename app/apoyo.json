@@ -1,0 +1,76 @@
+{
+  "version": "0.1-ejemplo",
+  "aviso": "Los contactos del ITVER son INVENTADOS para el prototipo (teléfonos con 000, correos en .invalid). Reemplazar por los reales antes de usarlo con estudiantes. Los contactos nacionales de crisis son reales: verificar su vigencia antes de publicar.",
+  "motivos": {
+    "crisis": [
+      {
+        "nombre": "Línea de la Vida (atención en crisis, nacional)",
+        "telefono": "800 911 2000",
+        "horario": "24 horas, todos los días",
+        "ejemplo": false,
+        "verificar_antes_de_publicar": true
+      },
+      {
+        "nombre": "Emergencias",
+        "telefono": "911",
+        "horario": "24 horas",
+        "ejemplo": false,
+        "verificar_antes_de_publicar": false
+      },
+      {
+        "nombre": "Orientación Educativa y Psicopedagogía · Depto. de Desarrollo Académico (ITVER)",
+        "telefono": "229 000 0000, ext. 101",
+        "correo": "psicopedagogia@itver.invalid",
+        "lugar": "Edificio A, planta baja (ejemplo)",
+        "horario": "Lunes a viernes, 9:00 a 18:00",
+        "ejemplo": true
+      }
+    ],
+    "bienestar_emocional": [
+      {
+        "nombre": "Orientación Educativa y Psicopedagogía · Depto. de Desarrollo Académico (ITVER)",
+        "telefono": "229 000 0000, ext. 101",
+        "correo": "psicopedagogia@itver.invalid",
+        "lugar": "Edificio A, planta baja (ejemplo)",
+        "horario": "Lunes a viernes, 9:00 a 18:00",
+        "ejemplo": true
+      },
+      {
+        "nombre": "Coordinación de Tutorías (ITVER)",
+        "telefono": "229 000 0000, ext. 102",
+        "correo": "tutorias@itver.invalid",
+        "lugar": "Edificio A, primer piso (ejemplo)",
+        "horario": "Lunes a viernes, 9:00 a 15:00",
+        "ejemplo": true
+      }
+    ],
+    "tramite_escolar": [
+      {
+        "nombre": "Departamento de Servicios Escolares (ITVER)",
+        "telefono": "229 000 0000, ext. 201",
+        "correo": "servicios.escolares@itver.invalid",
+        "lugar": "Edificio B, ventanillas (ejemplo)",
+        "horario": "Lunes a viernes, 9:00 a 14:00",
+        "ejemplo": true
+      }
+    ],
+    "calificaciones": [
+      {
+        "nombre": "Coordinación de tu carrera · División de Estudios Profesionales (ITVER)",
+        "telefono": "229 000 0000, ext. 301",
+        "correo": "estudios.profesionales@itver.invalid",
+        "lugar": "Edificio C, segundo piso (ejemplo)",
+        "horario": "Lunes a viernes, 9:00 a 15:00",
+        "ejemplo": true
+      },
+      {
+        "nombre": "Departamento de Servicios Escolares (ITVER)",
+        "telefono": "229 000 0000, ext. 201",
+        "correo": "servicios.escolares@itver.invalid",
+        "lugar": "Edificio B, ventanillas (ejemplo)",
+        "horario": "Lunes a viernes, 9:00 a 14:00",
+        "ejemplo": true
+      }
+    ]
+  }
+}

@@ -22,12 +22,15 @@ _DIAS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domin
 
 
 def buscar_estrategias(situacion: str, tema: str | None, excluir_ids: list[str], claves: list[str] = ()) -> dict:
-    """Filtra por situación, quita excluidas, ordena por coincidencias con el perfil y desempata por orden del archivo."""
+    """Filtra por situación y quita las excluidas. Primero van las fichas cuya situación principal (la primera) es la
+    pedida; dentro de cada grupo, más coincidencias con el perfil; empate: orden del archivo. La pregunta manda y el
+    perfil solo ajusta (Carlos, 2026-11-29, AGT-3: con perfiles reales el perfil dominaba la batería §4)."""
     if situacion not in SITUACIONES:
         raise ValueError(f"situacion debe ser una de: {', '.join(SITUACIONES)}.")
     candidatas = [f for f in _ESTRATEGIAS["fichas"] if situacion in f["situaciones"] and f["id"] not in excluir_ids]
-    # sorted es estable: a igual número de coincidencias se conserva el orden del archivo
-    candidatas = sorted(candidatas, key=lambda f: -sum(c in f["ajuste_por_perfil"] for c in claves))
+    # sorted es estable: a igual clave se conserva el orden del archivo
+    candidatas = sorted(candidatas, key=lambda f: (f["situaciones"][0] != situacion,
+                                                   -sum(c in f["ajuste_por_perfil"] for c in claves)))
     fichas = [{"id": f["id"], "titulo": f["titulo"], "cuando_usar": f["cuando_usar"], "accion": f["accion"],
                "justificacion": f["justificacion"], "fuente": f["fuente"], "ejemplo": f["ejemplo"],
                "ajuste": [texto for clave, texto in f["ajuste_por_perfil"].items() if clave in claves]}

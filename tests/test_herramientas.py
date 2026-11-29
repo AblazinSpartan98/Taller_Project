@@ -27,9 +27,17 @@ class BuscarEstrategias(unittest.TestCase):
         esperadas = {"programacion_y_errores": "depurar-paso-a-paso", "preparar_examen": "practica-distribuida",
                      "concentracion": "celular-fuera",  # evolución de «Reducir interrupciones» (celular)
                      "proyecto_o_entrega": "dividir-proyecto", "poca_conexion": "estudio-sin-conexion",
-                     "entender_tema": "recuperacion-activa"}
+                     # evolución literal de «Recuperación y práctica» (ejemplo guiado y luego uno semejante)
+                     "entender_tema": "ejemplo-resuelto-y-similar"}
         for situacion, primera in esperadas.items():
             self.assertEqual(ids(situacion)[0], primera, situacion)
+
+    def test_situacion_principal_antes_que_el_perfil(self):
+        # AGT-3: «Ejemplo resuelto» coincide con el perfil más común, pero su situación principal es entender_tema
+        fichas = {f["id"]: f for f in h._ESTRATEGIAS["fichas"]}
+        for s in ("preparar_examen", "programacion_y_errores"):
+            primera = ids(s, claves=["visual", "videotutoriales"])[0]
+            self.assertEqual(fichas[primera]["situaciones"][0], s)
 
     def test_excluir_ids(self):
         primera = ids("preparar_examen")[0]

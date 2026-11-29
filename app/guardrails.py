@@ -9,7 +9,7 @@ from pathlib import Path
 
 RUTA_USO = Path(__file__).resolve().parents[1] / "logs" / "uso.jsonl"
 # G-13: solo estos campos llegan al log; nunca texto, número de control ni token.
-CAMPOS_USO = ("modo", "modelo", "tokens", "tools", "stop_reason", "vueltas", "costo")
+CAMPOS_USO = ("modo", "modelo", "tokens", "tools", "stop_reason", "vueltas", "costo", "bloqueado")
 
 _DATOS = [re.compile(r"\b\d{6,}\b"), re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+"),
           re.compile(r"\b\d{2,3}[\s-]?\d{3,4}[\s-]?\d{4}\b")]

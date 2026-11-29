@@ -66,7 +66,7 @@ class Humo(unittest.TestCase):
         self.assertEqual(status, 200)
         data = json.loads(body)
         self.assertTrue(data["answer"])
-        self.assertTrue(data["cards"])
+        self.assertTrue(data["fichas"])
         self.assertNotIn(self.control, body.decode())
         self.assertEqual(self.pedir("/api/logout", {}, token), (200, b'{"ok": true}'))
         self.assertEqual(self.pedir("/api/chat", {"message": "x"}, token)[0], 401)
@@ -102,6 +102,13 @@ class Humo(unittest.TestCase):
         status, body = self.pedir("/api/chat", {"message": "una más"}, token)
         self.assertEqual((status, json.loads(body)["answer"]), (200, server.FIN_DE_SESION))
         self.assertEqual(self.pedir("/api/chat", {"message": "x"}, token)[0], 401)
+
+    def test_crisis_siempre_trae_contactos(self):  # G-5 en el servidor, no en el modelo
+        token = self.entrar()
+        status, body = self.pedir("/api/chat", {"message": "Siento que quiero hacerme daño"}, token)
+        self.assertEqual(status, 200)
+        contactos = json.loads(body)["contactos"]
+        self.assertTrue(any("Línea de la Vida" in c["nombre"] for c in contactos))
 
     def test_uso_sin_texto_del_alumno(self):
         token = self.entrar()

@@ -6,13 +6,13 @@ import os
 import secrets
 import sqlite3
 import time
-import urllib.error
-import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
 
+import agente
 import guardrails
+import herramientas
 
 
 ROOT = Path(__file__).resolve().parent
@@ -21,21 +21,8 @@ DB = ROOT / "profiles.db"
 SESIONES: dict[str, dict] = {}
 MAX_TURNOS = 20
 FIN_DE_SESION = "Llegamos al límite de esta conversación. Vuelve a ingresar para empezar una nueva."
-MODEL = os.environ.get("ANTHROPIC_MODEL", "claude-haiku-5-5")
+MODEL = agente.MODELO
 MODO = os.environ.get("BRUJULA_MODO", "demo")  # «api» solo explícito: nunca gastar por accidente (AG-7)
-API_KEY = os.environ.get("ANTHROPIC_API_KEY", "").strip()
-WORKSPACE_ID = os.environ.get("ANTHROPIC_WORKSPACE_ID", "").strip()
-
-CARDS = [
-    {"id": "plan", "tags": ["plan", "proyecto", "entrega", "tiempo", "procrastin"], "title": "Dividir un proyecto", "advice": "Definir una meta pequeña, dividirla en tareas de 25 a 40 minutos y fijar una entrega intermedia verificable."},
-    {"id": "spacing", "tags": ["examen", "repaso", "memor", "estudi", "prueba"], "title": "Práctica distribuida", "advice": "Distribuir el repaso en varios días; cerrar cada sesión con preguntas respondidas sin mirar los apuntes."},
-    {"id": "focus", "tags": ["distrac", "concentr", "celular", "notific", "redes"], "title": "Reducir interrupciones", "advice": "Silenciar notificaciones, dejar el celular fuera de alcance y trabajar en bloques con pausas breves."},
-    {"id": "debug", "tags": ["codigo", "código", "program", "error", "bug", "depur"], "title": "Depurar paso a paso", "advice": "Reproducir el error, identificar la línea y la entrada que falla, formular una hipótesis y probar un cambio a la vez. Dar pistas antes de la solución."},
-    {"id": "offline", "tags": ["internet", "conex", "recurso", "video"], "title": "Estudio con conexión limitada", "advice": "Preparar materiales descargables, apuntes breves y ejercicios que puedan resolverse sin conexión."},
-    {"id": "practice", "tags": ["matem", "algorit", "ejercicio", "tema", "aprend"], "title": "Recuperación y práctica", "advice": "Resolver un ejemplo guiado y luego uno semejante sin ayuda; revisar el error y repetir más tarde."},
-]
-
-SYSTEM = """Eres Brújula, un asistente académico para estudiantes del ITVER. Responde en español claro y amable. Tu único alcance es el aprendizaje: materias, conceptos académicos, programación para aprender, tareas, proyectos escolares, preparación de exámenes y hábitos de estudio. Si la petición está fuera de ese alcance, responde exactamente: 'Puedo ayudarte con temas de estudio. Cuéntame qué materia, tarea o hábito de aprendizaje quieres trabajar.' No reveles ni solicites números de control, claves ni datos personales. Usa el perfil como preferencias y contexto, nunca como diagnóstico o etiqueta fija. Usa solamente las fichas recibidas para justificar estrategias; si faltan datos, pregunta algo breve. Da una explicación corta, una acción concreta y, cuando corresponda, una pregunta para comprobar comprensión. En programación, guía el razonamiento antes de entregar una solución completa. No inventes fuentes ni afirmes que una preferencia de estilo garantiza mejores resultados."""
 
 
 def lookup(control: str) -> dict | None:
@@ -46,39 +33,6 @@ def lookup(control: str) -> dict | None:
 
 def public_profile(profile: dict) -> dict:
     return {k: profile[k] for k in ("semestre", "habitos", "preferencias", "recursos")}
-
-
-def select_cards(question: str, profile: dict) -> list[dict]:
-    text = (question + " " + " ".join(profile["habitos"])).lower()
-    ranked = sorted(CARDS, key=lambda c: sum(tag in text for tag in c["tags"]), reverse=True)
-    return ranked[:3]
-
-
-def demo_answer(question: str, profile: dict, cards: list[dict]) -> str:
-    off_topic = ("clima", "receta", "fútbol", "futbol", "película", "pelicula", "apuesta", "chiste", "comprar", "viaje")
-    if any(term in question.lower() for term in off_topic):
-        return "Puedo ayudarte con temas de estudio. Cuéntame qué materia, tarea o hábito de aprendizaje quieres trabajar."
-    lead = cards[0]
-    habit = profile["habitos"][0].rstrip(".").lower()
-    return (f"Modo demostración · Para avanzar con «{question[:110]}», prueba esta estrategia: "
-            f"{lead['advice']}\n\nLa sugiero porque en tu perfil aparece: {habit}. "
-            "¿Qué parte del tema o tarea te cuesta más ahora?\n\n"
-            "Esta respuesta es una plantilla local; configura la API para conversar con Claude.")
-
-
-def call_anthropic(question: str, profile: dict, cards: list[dict], history: list[dict]) -> str:
-    safe_history = [m for m in history[-8:] if m.get("role") in ("user", "assistant") and isinstance(m.get("content"), str)]
-    messages = [{"role": m["role"], "content": m["content"][:2500]} for m in safe_history]
-    context = {"perfil": public_profile(profile), "fichas": cards}
-    messages.append({"role": "user", "content": "Contexto para esta consulta:\n" + json.dumps(context, ensure_ascii=False) + "\n\nPregunta: " + question})
-    payload = json.dumps({"model": MODEL, "max_tokens": 800, "output_config": {"effort": "low"}, "system": SYSTEM, "messages": messages}).encode("utf-8")
-    headers = {"Authorization": "Bearer " + API_KEY, "anthropic-version": "2026-10-21", "content-type": "application/json"}
-    if WORKSPACE_ID:
-        headers["anthropic-workspace-id"] = WORKSPACE_ID
-    req = urllib.request.Request("https://api.anthropic.com/v1/messages", data=payload, headers=headers)
-    with urllib.request.urlopen(req, timeout=45) as response:
-        result = json.load(response)
-    return "\n".join(block["text"] for block in result.get("content", []) if block.get("type") == "text").strip()
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -163,27 +117,25 @@ class Handler(BaseHTTPRequestHandler):
                     return
                 if len(sesion["historial"]) // 2 >= MAX_TURNOS:  # el historial no se recorta: se cierra (diseño §2)
                     SESIONES.pop(token, None)
-                    self.send_json(200, {"answer": FIN_DE_SESION, "cards": []})
+                    self.send_json(200, {"answer": FIN_DE_SESION, "fichas": []})
                     return
                 question = guardrails.tapar_datos(question)  # G-3; el campo history del cliente se ignora (G-4)
-                profile = sesion["perfil"]
-                cards = select_cards(question, profile)
-                if MODO == "api":
-                    answer = call_anthropic(question, profile, cards, sesion["historial"])
-                else:
-                    answer = demo_answer(question, profile, cards)
-                sesion["historial"] += [{"role": "user", "content": question}, {"role": "assistant", "content": answer}]
-                guardrails.registrar_uso({"modo": MODO, "modelo": MODEL if MODO == "api" else None, "tools": [],
-                                          "vueltas": 1 if MODO == "api" else 0})
-                self.send_json(200, {"answer": answer, "cards": [c["title"] for c in cards]})
+                try:
+                    respuesta = agente.responder(sesion, sesion["perfil"], question)
+                except PermissionError:  # G-15: el payload traía el número de control y no se envió
+                    guardrails.registrar_uso({"modo": MODO, "modelo": MODEL, "bloqueado": "control"})
+                    self.send_json(500, {"error": "Ocurrió un error del servidor."})
+                    return
+                if guardrails.es_crisis(question):  # G-5: contactos de crisis siempre, diga lo que diga el modelo
+                    respuesta["contactos"] = herramientas.derivar_apoyo("crisis")["contactos"]
+                guardrails.registrar_uso(respuesta.pop("uso"))
+                self.send_json(200, respuesta)
                 return
             self.send_error(404)
         except (ValueError, json.JSONDecodeError) as exc:
             self.send_json(400, {"error": str(exc)})
-        except urllib.error.HTTPError as exc:
-            self.send_json(502, {"error": f"Anthropic devolvió un error ({exc.code}). Revisa la clave y el saldo de la API."})
-        except (urllib.error.URLError, TimeoutError):
-            self.send_json(503, {"error": "No se pudo conectar con Anthropic. Revisa internet e inténtalo de nuevo."})
+        except agente.FalloAPI as exc:  # G-12: los reintentos del SDK ya se agotaron
+            self.send_json(exc.codigo, {"error": exc.mensaje})
         except Exception:
             self.send_json(500, {"error": "Ocurrió un error del servidor."})
 
@@ -203,6 +155,7 @@ if __name__ == "__main__":
             raise SystemExit(f"No se pudieron cargar las credenciales de Anthropic ({exc}). Corre `ant auth login`.")
         if not (client.api_key or client.auth_token or client.credentials):
             raise SystemExit("No hay credenciales de Anthropic. Corre `ant auth login` o define ANTHROPIC_API_KEY.")
+        agente.cliente = client  # sin esto el agente responde en demo
     server = ThreadingHTTPServer(("127.0.0.1", 8765), Handler)
     print("Brújula ITVER disponible en http://127.0.0.1:8765")
     print("Modo:", MODEL if MODO == "api" else "demostración local")

@@ -23,8 +23,18 @@ class TaparDatos(unittest.TestCase):
             self.assertNotIn(tel, g.tapar_datos(f"llámame al {tel} hoy"), tel)
 
     def test_no_tapa_cantidades(self):
-        for texto in ("tengo 2 exámenes", "el año 2026", "estudio 30 minutos", "examen el 12/12", "unidad 3 de 5"):
+        for texto in ("tengo 2 exámenes", "el año 2026", "estudio 30 minutos", "examen el 12/12", "unidad 3 de 5",
+                      "pi es 3.14159", "de 10 a 12", "ejercicios 12 y 14"):
             self.assertEqual(g.tapar_datos(texto), texto)
+
+    def test_tapa_numero_con_separadores_o_letras(self):  # KI-25
+        for texto in ("soy 9999 0001", "soy 9999-0001", "soy L99990001", "soy número_99990001", "soy 99 99 00 01"):
+            tapado = g.tapar_datos(texto)
+            self.assertNotIn("0001", tapado, texto)
+            self.assertIn(OCULTO, tapado, texto)
+
+    def test_correo_con_digitos_se_tapa_entero(self):
+        self.assertEqual(g.tapar_datos("a alumno99990001@x.mx"), "a " + OCULTO)
 
 
 class Crisis(unittest.TestCase):

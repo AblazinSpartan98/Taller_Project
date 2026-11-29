@@ -100,6 +100,15 @@ class ConCliente(unittest.TestCase):
         self.assertEqual(falso.llamadas, [])
         self.assertEqual(s["historial"], [])
 
+    def test_g15_detecta_el_numero_con_separadores(self):  # KI-25
+        for forma in ("9999 0001", "9999-0001", "99 99 00 01"):
+            s = sesion()
+            s["memoria"]["meta"] = "mi número es " + forma  # llegó por un camino que no tapó
+            falso = Falso(texto("no debería llamarse"))
+            with mock.patch.object(agente, "cliente", falso), self.assertRaises(PermissionError):
+                agente.responder(s, s["perfil"], "hola")
+            self.assertEqual(falso.llamadas, [], forma)
+
     def test_recordar_tapa_el_valor(self):  # KI-18
         _, _, s = self.correr(tool("recordar", {"clave": "meta", "valor": "escríbeme a a@b.mx"}), texto("Anotado."))
         self.assertEqual(s["memoria"]["meta"], "escríbeme a [dato oculto]")

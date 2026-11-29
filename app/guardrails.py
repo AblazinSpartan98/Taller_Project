@@ -11,8 +11,12 @@ RUTA_USO = Path(__file__).resolve().parents[1] / "logs" / "uso.jsonl"
 # G-13: solo estos campos llegan al log; nunca texto, número de control ni token.
 CAMPOS_USO = ("modo", "modelo", "tokens", "tools", "stop_reason", "vueltas", "costo", "bloqueado")
 
-_DATOS = [re.compile(r"\b\d{6,}\b"), re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+"),
+# El correo va primero: si no, sus dígitos se tapan antes y el dominio queda a la vista. Sin \b en los números:
+# «L99990001» o «número_99990001» no tienen frontera entre la letra y el dígito (KI-25).
+_DATOS = [re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+"), re.compile(r"(?<!\d)\d{6,}(?!\d)"),
           re.compile(r"\b\d{2,3}[\s-]?\d{3,4}[\s-]?\d{4}\b")]
+# shortcut: un solo espacio o guion entre grupos; «9999  0001» con dos espacios pasa. Ampliar si aparece en la práctica.
+_GRUPOS = re.compile(r"(?<!\d)\d{2,}(?:[ -]\d{2,})+(?!\d)")  # «9999 0001», «21 02 01 23»; tapa si suma ≥ 8 dígitos
 _CRISIS = ("quiero morir", "matarme", "suicid", "hacerme dano", "no quiero vivir", "quitarme la vida")
 
 POR_MINUTO = 6
@@ -20,10 +24,10 @@ POR_SESION = 40
 
 
 def tapar_datos(texto: str) -> str:
-    """G-3: números de ≥ 6 dígitos, correos y teléfonos → [dato oculto]."""
+    """G-3: correos, números de ≥ 6 dígitos, teléfonos y grupos de dígitos que suman ≥ 8 → [dato oculto]."""
     for patron in _DATOS:
         texto = patron.sub("[dato oculto]", texto)
-    return texto
+    return _GRUPOS.sub(lambda m: "[dato oculto]" if sum(c.isdigit() for c in m.group(0)) >= 8 else m.group(0), texto)
 
 
 def _plano(texto: str) -> str:

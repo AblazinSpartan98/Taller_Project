@@ -34,7 +34,7 @@ número de control → perfil local → pregunta del alumno
                   → datos tapados → Haiku 5.5 ⇄ herramientas (fichas, plan, memoria, apoyo) → respuesta
 ```
 
-El número de control se usa para buscar el perfil en el servidor. **No se añade a la solicitud enviada a Anthropic, y el servidor cancela el envío si el número, escrito tal cual, llegara a aparecer.** Escrito con espacios, guiones o letras pegadas no se detecta todavía. El mensaje inicial se muestra en la interfaz y no consume API.
+El número de control se usa para buscar el perfil en el servidor. **No se añade a la solicitud enviada a Anthropic, y el servidor cancela el envío si el número llegara a aparecer**, también escrito con espacios o guiones. Si el alumno escribe un número largo, aunque sea en grupos («9999 0001») o con letras pegadas, se reemplaza por `[dato oculto]` antes de enviarlo. El mensaje inicial se muestra en la interfaz y no consume API.
 
 ## Ejecutar el prototipo
 

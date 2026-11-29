@@ -67,6 +67,7 @@ SIN_RESPUESTA = "No pude armar una respuesta esta vez. Intenta de nuevo, con otr
 # shortcut: Haiku 5.5 sin precio de caché publicado aquí; se usa 0.1× y 1.25× de la entrada. Corregir con la factura real.
 PRECIOS = {"claude-haiku-5-5": (0.10, 0.50, 0.01, 0.125), "claude-sonnet-5-5": (2.00, 10.00, 0.10, 2.50)}
 _DIAS = ["lunes", "martes", "miercoles", "jueves", "viernes", "sabado", "domingo"]
+_ENTRE_DIGITOS = re.compile(r"(?<=\d)[ -](?=\d)")  # G-15: «9999 0001» → «99990001» solo para comparar
 
 
 class FalloAPI(Exception):
@@ -120,8 +121,10 @@ def _usar_tool(nombre: str, entrada: dict, sesion: dict, turno: dict) -> dict:
 # --- Modo api: ciclo manual (AG-10) -----------------------------------------------------------------------------
 
 def _enviar(control: str, **params):
-    """G-15: si el número de control aparece en lo que se va a mandar, no se manda."""
-    if control and control in json.dumps([params["system"], params["messages"]], ensure_ascii=False, default=str):
+    """G-15: si el número de control aparece en lo que se va a mandar, no se manda. Se buscan también sus formas
+    con espacios o guiones («9999 0001», KI-25): se quitan los separadores entre dígitos antes de comparar."""
+    payload = _ENTRE_DIGITOS.sub("", json.dumps([params["system"], params["messages"]], ensure_ascii=False, default=str))
+    if control and control in payload:
         raise PermissionError("payload con número de control")
     try:
         if MODELO.startswith("claude-sonnet-5-5"):  # respaldo en servidor ante un rechazo (Haiku 5.5 no lo tiene)

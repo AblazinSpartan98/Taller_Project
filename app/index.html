@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#112a42">
+  <title>Brújula | Asistente de estudio ITVER</title>
+  <meta name="description" content="Asistente académico personalizado para estudiantes del ITVER.">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand"><div class="brand-mark" aria-hidden="true">✳</div><div><strong>brújula</strong><span>Proyecto IA · ITVER</span></div></div>
+      <div class="top-actions"><span id="modeBadge" class="mode-badge">Cargando…</span><button id="logoutBtn" class="text-button hidden" type="button">Salir</button></div>
+    </header>
+
+    <main id="loginView" class="login-layout">
+      <section class="intro-panel">
+        <div class="eyebrow"><span class="eyebrow-line"></span> TU ESPACIO PARA APRENDER</div>
+        <h1>Estudia con una guía hecha <em>para ti.</em></h1>
+        <p>Resuelve dudas, organiza tus tareas y practica a tu ritmo. Brújula adapta sus sugerencias a los hábitos que compartiste en la encuesta.</p>
+        <div class="intro-features">
+          <div><span class="feature-icon">01</span><span><b>Una explicación clara</b><small>Para entender el tema, paso a paso.</small></span></div>
+          <div><span class="feature-icon">02</span><span><b>Un siguiente paso</b><small>Para convertir la duda en práctica.</small></span></div>
+          <div><span class="feature-icon">03</span><span><b>Tu propio contexto</b><small>Hábitos y recursos tomados en cuenta.</small></span></div>
+        </div>
+        <div class="deco" aria-hidden="true"><div class="deco-ring"></div><div class="deco-dot"></div><span>APRENDE<br>AVANZA<br>REPITE</span></div>
+      </section>
+
+      <section class="login-side" aria-label="Ingreso al asistente">
+        <div class="login-card">
+          <div class="card-icon" aria-hidden="true">✦</div>
+          <p class="overline">BIENVENIDO A BRÚJULA</p>
+          <h2>Comencemos con tu perfil</h2>
+          <p class="muted">Ingresa el número de control que registraste en la encuesta para recibir sugerencias personalizadas.</p>
+          <form id="loginForm">
+            <label for="controlInput">Número de control</label>
+            <input id="controlInput" name="control" inputmode="numeric" pattern="[0-9]+" maxlength="20" autocomplete="off" placeholder="Escribe tu número de control" required>
+            <p id="loginError" class="form-error" role="alert" aria-live="polite"></p>
+            <button class="primary-button" type="submit">Entrar al chat <span aria-hidden="true">✦</span></button>
+          </form>
+          <div class="card-note"><span aria-hidden="true">◌</span> Este acceso es para el prototipo de investigación.</div>
+        </div>
+        <p class="login-foot">Tu número se usa para encontrar tu perfil y no se envía al modelo de IA.</p>
+      </section>
+    </main>
+
+    <main id="chatView" class="chat-layout hidden">
+      <aside class="profile-panel">
+        <div class="profile-top"><div class="avatar" aria-hidden="true">E</div><div><p class="overline">TU ESPACIO</p><h2>Hola, estudiante</h2></div></div>
+        <p class="profile-intro">Estas son algunas de las respuestas que ayudan a adaptar tus recomendaciones.</p>
+        <div class="profile-section"><h3>Tu perfil de estudio</h3><div id="profileItems" class="profile-items"></div></div>
+        <div class="sidebar-note"><span class="note-spark" aria-hidden="true">✳</span><p>Las preferencias orientan la explicación. Siempre puedes pedir otra forma de aprender un tema.</p></div>
+      </aside>
+
+      <section class="chat-main" aria-label="Conversación de estudio">
+        <div class="chat-header"><div><p class="overline">ASISTENTE ACADÉMICO</p><h2>Tu chat de estudio</h2></div><span class="scope-pill"><span></span> Sólo temas de estudio</span></div>
+        <div id="messages" class="messages" role="log" aria-live="polite"></div>
+        <div id="suggestions" class="suggestions"><span>PUEDES EMPEZAR CON</span><div class="suggestion-list"><button type="button" data-prompt="Ayúdame a organizar mi estudio para un examen">Planear un examen</button><button type="button" data-prompt="Explícame un concepto de programación paso a paso">Entender programación</button><button type="button" data-prompt="¿Cómo puedo concentrarme mejor al estudiar?">Mejorar concentración</button></div></div>
+        <form id="chatForm" class="composer"><label class="sr-only" for="chatInput">Escribe tu pregunta de estudio</label><textarea id="chatInput" rows="1" maxlength="2000" placeholder="Pregúntame sobre una materia, tarea o hábito de estudio…" required></textarea><button id="sendBtn" type="submit" aria-label="Enviar mensaje">✦</button></form>
+        <p class="composer-foot">Brújula puede equivocarse. Comprueba las respuestas importantes con tus materiales de clase.</p>
+      </section>
+    </main>
+  </div>
+  <script src="/app.js" defer></script>
+</body>
+</html>

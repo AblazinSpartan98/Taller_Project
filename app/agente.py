@@ -11,7 +11,7 @@ import guardrails
 import herramientas
 
 MODELO = os.environ.get("ANTHROPIC_MODEL", "claude-haiku-5-5")
-ESFUERZO = os.environ.get("ANTHROPIC_EFFORT", "low")
+ESFUERZO = os.environ.get("ANTHROPIC_EFFORT", "medium")  # AGT-5: con Haiku, medium 91 % vs low 82 % en la batería
 MAX_TOKENS = 2048  # el razonamiento cuenta dentro del límite (KI-8)
 MAX_RONDAS_CON_TOOLS = 4  # G-8: en la ronda siguiente se pide la respuesta final sin tools
 # anthropic.Anthropic() en modo api (lo asigna server.py) o un cliente falso en las pruebas. None = modo demo:

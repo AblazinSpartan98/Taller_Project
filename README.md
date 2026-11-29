@@ -41,16 +41,29 @@ Se necesita Python 3.10 o posterior. Desde la raíz del repositorio:
 python app/server.py
 ```
 
-Abre <http://127.0.0.1:8765>. Sin clave de Anthropic verás **Demostración local**: puedes probar el ingreso y la interfaz, pero las respuestas son plantillas, no generación del modelo.
+Abre <http://127.0.0.1:8765>. Por defecto el servidor arranca en **Demostración local** (`BRUJULA_MODO=demo`), aunque haya credenciales de Anthropic en la máquina: puedes probar el ingreso y la interfaz sin costo ni red, pero las respuestas son plantillas, no generación del modelo. El modo demo no necesita instalar nada.
 
-Para activar Haiku 5.5 en la sesión actual de PowerShell:
+Para usar Claude (modo `api`), instala el SDK oficial de Anthropic en un entorno virtual:
 
 ```powershell
-$env:ANTHROPIC_API_KEY = 'tu_clave'
-python app/server.py
+python -m venv .venv
+.venv\Scripts\pip install -r requirements.txt     # macOS/Linux: .venv/bin/pip
 ```
 
-Si la clave no está limitada a un workspace de Anthropic, configura también `ANTHROPIC_WORKSPACE_ID`. No guardes la clave en el repositorio. La API requiere internet y tiene costo por uso.
+Después inicia sesión con la CLI `ant` (`ant auth login`) o define tu propia clave (`$env:ANTHROPIC_API_KEY = 'tu_clave'`), y arranca en modo `api` de forma explícita:
+
+```powershell
+$env:BRUJULA_MODO = 'api'
+.venv\Scripts\python app/server.py
+```
+
+El modelo es `claude-haiku-5-5`; se cambia con `ANTHROPIC_MODEL`. `BRUJULA_MODO` solo acepta `demo` o `api`; con otro valor, o en modo `api` sin credenciales, el servidor no arranca y dice por qué. No guardes la clave en el repositorio. La API requiere internet y tiene costo por uso.
+
+Pruebas automáticas (en modo demo, sin dependencias):
+
+```powershell
+python -m unittest discover -s tests
+```
 
 Para reconstruir la base desde el Excel incluido:
 
@@ -68,7 +81,8 @@ python scripts/import_profiles.py data/respuestas.xlsx
 - Chat con mensaje inicial, ejemplos de preguntas, historial reciente y botón para salir.
 - Seis fichas iniciales: planificación, estudio distribuido, concentración, depuración de código, conexión limitada y práctica.
 - Instrucción para responder sólo consultas académicas y orientar al alumno con una acción concreta.
-- Modo de demostración cuando no se ha configurado la API.
+- Modo de demostración por defecto; el modo `api` se elige explícitamente con `BRUJULA_MODO=api`.
+- Prueba de humo automática con `unittest` (`tests/`).
 
 Se verificaron el ingreso, la búsqueda del perfil, el chat de demostración y el cierre de sesión. También se comprobó que el servidor arma una solicitud a Anthropic sin insertar el número de control. **La llamada real a la API aún no se ha probado con una clave válida.**
 

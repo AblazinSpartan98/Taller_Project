@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parent
 DB = ROOT / "profiles.db"
 SESSIONS: dict[str, str] = {}
 MODEL = os.environ.get("ANTHROPIC_MODEL", "claude-haiku-5-5")
+MODO = os.environ.get("BRUJULA_MODO", "demo")  # «api» solo explícito: nunca gastar por accidente (AG-7)
 API_KEY = os.environ.get("ANTHROPIC_API_KEY", "").strip()
 WORKSPACE_ID = os.environ.get("ANTHROPIC_WORKSPACE_ID", "").strip()
 
@@ -107,7 +108,7 @@ class Handler(BaseHTTPRequestHandler):
         path = urlparse(self.path).path
         files = {"/": ("index.html", "text/html"), "/style.css": ("style.css", "text/css"), "/app.js": ("app.js", "application/javascript")}
         if path == "/api/status":
-            self.send_json(200, {"mode": "Claude Haiku 5.5" if API_KEY else "Demostración local"})
+            self.send_json(200, {"mode": MODEL if MODO == "api" else "Demostración local", "modo": MODO, "modelo": MODEL})
             return
         if path not in files:
             self.send_error(404)
@@ -152,7 +153,7 @@ class Handler(BaseHTTPRequestHandler):
                     self.send_json(400, {"error": "Escribe una pregunta de hasta 2000 caracteres."})
                     return
                 cards = select_cards(question, profile)
-                if API_KEY:
+                if MODO == "api":
                     answer = call_anthropic(question, profile, cards, body.get("history", []) if isinstance(body.get("history"), list) else [])
                 else:
                     answer = demo_answer(question, profile, cards)
@@ -170,9 +171,21 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
+    if MODO not in ("demo", "api"):
+        raise SystemExit(f"BRUJULA_MODO debe ser «demo» o «api», no «{MODO}».")
     if not DB.exists():
         raise SystemExit("Falta profiles.db")
+    if MODO == "api":
+        try:
+            import anthropic  # solo en modo api: el modo demo no necesita dependencias
+            client = anthropic.Anthropic()  # no hace llamadas; solo resuelve credenciales
+        except ImportError:
+            raise SystemExit("Falta el SDK de Anthropic: pip install -r requirements.txt")
+        except anthropic.AnthropicError as exc:
+            raise SystemExit(f"No se pudieron cargar las credenciales de Anthropic ({exc}). Corre `ant auth login`.")
+        if not (client.api_key or client.auth_token or client.credentials):
+            raise SystemExit("No hay credenciales de Anthropic. Corre `ant auth login` o define ANTHROPIC_API_KEY.")
     server = ThreadingHTTPServer(("127.0.0.1", 8765), Handler)
     print("Brújula ITVER disponible en http://127.0.0.1:8765")
-    print("Modo:", "Claude Haiku 5.5" if API_KEY else "demostración local")
+    print("Modo:", MODEL if MODO == "api" else "demostración local")
     server.serve_forever()

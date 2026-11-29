@@ -5,16 +5,22 @@ import json
 import os
 import secrets
 import sqlite3
+import time
 import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
 
+import guardrails
+
 
 ROOT = Path(__file__).resolve().parent
 DB = ROOT / "profiles.db"
-SESSIONS: dict[str, str] = {}
+# token → {control, perfil, historial (solo texto final por turno), memoria, marcas, creada}. Solo en memoria (AG-4).
+SESIONES: dict[str, dict] = {}
+MAX_TURNOS = 20
+FIN_DE_SESION = "Llegamos al límite de esta conversación. Vuelve a ingresar para empezar una nueva."
 MODEL = os.environ.get("ANTHROPIC_MODEL", "claude-haiku-5-5")
 MODO = os.environ.get("BRUJULA_MODO", "demo")  # «api» solo explícito: nunca gastar por accidente (AG-7)
 API_KEY = os.environ.get("ANTHROPIC_API_KEY", "").strip()
@@ -99,10 +105,8 @@ class Handler(BaseHTTPRequestHandler):
             raise ValueError("Solicitud inválida.")
         return obj
 
-    def token_profile(self) -> dict | None:
-        token = self.headers.get("Authorization", "").removeprefix("Bearer ")
-        control = SESSIONS.get(token)
-        return lookup(control) if control else None
+    def token(self) -> str:
+        return self.headers.get("Authorization", "").removeprefix("Bearer ")
 
     def do_GET(self) -> None:
         path = urlparse(self.path).path
@@ -124,6 +128,10 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         try:
+            if self.path == "/api/logout":  # sin leer cuerpo: vacío o {} cierran igual (KI-12)
+                SESIONES.pop(self.token(), None)
+                self.send_json(200, {"ok": True})
+                return
             body = self.read_json()
             if self.path == "/api/login":
                 control = str(body.get("control", "")).strip()
@@ -135,28 +143,38 @@ class Handler(BaseHTTPRequestHandler):
                     self.send_json(404, {"error": "No encontramos ese número en la encuesta."})
                     return
                 token = secrets.token_urlsafe(32)
-                SESSIONS[token] = control
+                SESIONES[token] = {"control": control, "perfil": profile, "historial": [], "memoria": {},
+                                   "marcas": [], "creada": time.time()}
                 self.send_json(200, {"token": token, "profile": public_profile(profile)})
                 return
-            if self.path == "/api/logout":
-                token = self.headers.get("Authorization", "").removeprefix("Bearer ")
-                SESSIONS.pop(token, None)
-                self.send_json(200, {"ok": True})
-                return
             if self.path == "/api/chat":
-                profile = self.token_profile()
-                if not profile:
+                token = self.token()
+                sesion = SESIONES.get(token)
+                if not sesion:
                     self.send_json(401, {"error": "Vuelve a ingresar con tu número de control."})
                     return
                 question = str(body.get("message", "")).strip()
                 if not question or len(question) > 2000:
                     self.send_json(400, {"error": "Escribe una pregunta de hasta 2000 caracteres."})
                     return
+                aviso = guardrails.limite(sesion, time.time())
+                if aviso:
+                    self.send_json(429, {"error": aviso})
+                    return
+                if len(sesion["historial"]) // 2 >= MAX_TURNOS:  # el historial no se recorta: se cierra (diseño §2)
+                    SESIONES.pop(token, None)
+                    self.send_json(200, {"answer": FIN_DE_SESION, "cards": []})
+                    return
+                question = guardrails.tapar_datos(question)  # G-3; el campo history del cliente se ignora (G-4)
+                profile = sesion["perfil"]
                 cards = select_cards(question, profile)
                 if MODO == "api":
-                    answer = call_anthropic(question, profile, cards, body.get("history", []) if isinstance(body.get("history"), list) else [])
+                    answer = call_anthropic(question, profile, cards, sesion["historial"])
                 else:
                     answer = demo_answer(question, profile, cards)
+                sesion["historial"] += [{"role": "user", "content": question}, {"role": "assistant", "content": answer}]
+                guardrails.registrar_uso({"modo": MODO, "modelo": MODEL if MODO == "api" else None, "tools": [],
+                                          "vueltas": 1 if MODO == "api" else 0})
                 self.send_json(200, {"answer": answer, "cards": [c["title"] for c in cards]})
                 return
             self.send_error(404)

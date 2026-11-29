@@ -1,5 +1,5 @@
 const $ = (id) => document.getElementById(id);
-const state = { token: sessionStorage.getItem('brujula_token'), profile: null, history: [], busy: false };
+const state = { token: sessionStorage.getItem('brujula_token'), profile: null, busy: false };
 
 async function request(path, data, authorized = false) {
   const response = await fetch(path, {
@@ -8,8 +8,63 @@ async function request(path, data, authorized = false) {
     body: JSON.stringify(data)
   });
   const result = await response.json();
-  if (!response.ok) throw new Error(result.error || 'No se pudo completar la solicitud.');
+  if (!response.ok) throw Object.assign(new Error(result.error || 'No se pudo completar la solicitud.'), { status: response.status });
   return result;
+}
+
+const el = (tag, className, text) => {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text != null) node.textContent = text;
+  return node;
+};
+
+const fechaCorta = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString('es-MX', { weekday: 'short', day: 'numeric', month: 'short' });
+
+function planBlock(plan) {
+  const box = el('section', 'study-plan');
+  box.setAttribute('aria-label', 'Plan de estudio');
+  const head = el('div', 'study-plan-head');
+  head.append(el('strong', '', plan.emergencia ? 'Plan de emergencia' : 'Tu plan de estudio'),
+    el('span', '', `${plan.materia} · antes del ${fechaCorta(plan.fecha_limite)}`));
+  const list = el('ol', 'study-plan-list');
+  for (const s of plan.sesiones) {
+    const row = el('li');
+    row.append(el('span', 'plan-date', fechaCorta(s.fecha)), el('span', 'plan-topic', s.tema),
+      el('span', 'plan-type', s.tipo), el('span', 'plan-min', `${s.minutos} min`));
+    list.append(row);
+  }
+  box.append(head, list);
+  return box;
+}
+
+function contactsBlock(contactos) {
+  const box = el('section', 'support-card');
+  box.setAttribute('aria-label', 'Contactos de apoyo');
+  box.append(el('strong', 'support-title', 'Personas que pueden ayudarte'));
+  const list = el('ul', 'support-list');
+  for (const c of contactos) {
+    const row = el('li');
+    const name = el('div', 'support-name', c.nombre);
+    if (c.ejemplo) name.append(el('span', 'example-tag', 'Contacto de ejemplo'));
+    const tel = el('a', 'support-phone', c.telefono);
+    tel.href = `tel:${c.telefono.split(',')[0].replace(/[^\d+]/g, '')}`;
+    row.append(name, tel);
+    for (const extra of [c.correo, c.horario]) if (extra) row.append(el('span', 'support-meta', extra));
+    list.append(row);
+  }
+  box.append(list);
+  return box;
+}
+
+function backToLogin(message) {
+  state.token = null;
+  state.profile = null;
+  sessionStorage.removeItem('brujula_token');
+  sessionStorage.removeItem('brujula_profile');
+  setView(false);
+  $('loginError').textContent = message || '';
+  $('controlInput').focus();
 }
 
 function setView(loggedIn) {
@@ -39,6 +94,7 @@ function addMessage(role, content) {
   icon.setAttribute('aria-hidden', 'true');
   icon.textContent = role === 'user' ? 'T' : '✳';
   const body = document.createElement('div');
+  body.className = 'message-body';
   const meta = document.createElement('p');
   meta.className = 'message-meta';
   meta.textContent = role === 'user' ? 'Tú' : 'Brújula';
@@ -54,7 +110,7 @@ function addMessage(role, content) {
 
 function beginChat(profile) {
   state.profile = profile;
-  state.history = [];
+  $('loginError').textContent = '';
   $('messages').replaceChildren();
   fillProfile(profile);
   setView(true);
@@ -81,13 +137,7 @@ $('loginForm').addEventListener('submit', async (event) => {
 
 $('logoutBtn').addEventListener('click', async () => {
   try { await request('/api/logout', {}, true); } catch (_) { /* Salir igualmente. */ }
-  state.token = null;
-  state.profile = null;
-  state.history = [];
-  sessionStorage.removeItem('brujula_token');
-  sessionStorage.removeItem('brujula_profile');
-  setView(false);
-  $('controlInput').focus();
+  backToLogin();
 });
 
 async function sendMessage(value) {
@@ -100,15 +150,18 @@ async function sendMessage(value) {
   addMessage('user', message);
   const waiting = addMessage('assistant', 'Estoy preparando una respuesta…');
   try {
-    const result = await request('/api/chat', { message, history: state.history }, true);
-    waiting.querySelector('.bubble').textContent = result.answer;
-    state.history.push({ role: 'user', content: message }, { role: 'assistant', content: result.answer });
+    const result = await request('/api/chat', { message }, true);
+    const bubble = waiting.querySelector('.bubble');
+    bubble.textContent = result.answer;
+    if (result.contactos?.length) bubble.before(contactsBlock(result.contactos)); // en crisis, antes del texto
+    if (result.plan?.sesiones?.length) bubble.after(planBlock(result.plan));
   } catch (error) {
-    waiting.querySelector('.bubble').textContent = error.message;
+    if (error.status === 401) { backToLogin('Tu sesión terminó. Vuelve a ingresar.'); return; }
+    waiting.querySelector('.bubble').textContent = error.message; // incluye el 429 como mensaje del asistente
   } finally {
     state.busy = false;
     $('sendBtn').disabled = false;
-    $('chatInput').focus();
+    if (state.token) $('chatInput').focus();
     $('messages').scrollTop = $('messages').scrollHeight;
   }
 }
@@ -117,7 +170,9 @@ $('chatForm').addEventListener('submit', (event) => { event.preventDefault(); se
 $('chatInput').addEventListener('keydown', (event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); sendMessage(event.target.value); } });
 document.querySelectorAll('[data-prompt]').forEach((button) => button.addEventListener('click', () => sendMessage(button.dataset.prompt)));
 
-fetch('/api/status').then((r) => r.json()).then((data) => { $('modeBadge').textContent = data.mode; }).catch(() => { $('modeBadge').textContent = 'Sin conexión'; });
+fetch('/api/status').then((r) => r.json()).then((data) => {
+  $('modeBadge').textContent = data.modo === 'api' ? data.modelo.replace(/^claude-(\w)(\w*)-(\d+)-(\d+)$/, (_, a, b, x, y) => `${a.toUpperCase()}${b} ${x}.${y}`) : 'Demostración';
+}).catch(() => { $('modeBadge').textContent = 'Sin conexión'; });
 if (state.token) {
   try { beginChat(JSON.parse(sessionStorage.getItem('brujula_profile'))); }
   catch (_) { state.token = null; sessionStorage.clear(); }

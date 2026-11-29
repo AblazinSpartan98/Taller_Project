@@ -6,10 +6,49 @@ import json
 import sqlite3
 from pathlib import Path
 
-import openpyxl
+ESTRATEGIAS = Path(__file__).resolve().parents[1] / "app" / "estrategias.json"
+_FUERZA = {1: "marcada", 2: "leve", 4: "leve", 5: "marcada"}
+
+
+def _dimension(valor, polo_bajo: str, polo_alto: str) -> dict:
+    """Escala 1-5: 1-2 polo bajo, 4-5 polo alto, 3 (o vacío) mixto."""
+    if valor in (1, 2, 4, 5):
+        return {"polo": polo_bajo if valor < 3 else polo_alto, "fuerza": _FUERZA[int(valor)]}
+    return {"polo": "mixto", "fuerza": None}
+
+
+def estructurar(row) -> dict:
+    """Perfil estructurado (plan AGT §3): polo y fuerza de las escalas 11 y 12 + claves de estrategias.json."""
+    dimensiones = {"visual_verbal": _dimension(row[13], "visual", "verbal"),
+                   "secuencial_global": _dimension(row[14], "secuencial", "global")}
+    claves = [d["polo"] for d in dimensiones.values() if d["polo"] != "mixto"]
+    if row[5] in ("Casi siempre", "Siempre"):
+        claves.append("estudia_ultimo_momento")
+    if "celular" in str(row[7]).lower():
+        claves.append("distraccion_celular")
+    if row[25] in ("De acuerdo", "Totalmente de acuerdo"):
+        claves.append("bloqueo_por_presion")
+    if row[22] == "Mantener el mismo método, pero intentar dedicarle más horas":
+        claves.append("repite_metodo")
+    if "intermitente" in str(row[10]).lower():
+        claves.append("conexion_intermitente")
+    if str(row[10]).startswith("Dependo"):
+        claves.append("sin_equipo_propio")
+    if str(row[9]).startswith("Estudiando"):
+        claves.append("prefiere_solo")
+    elif str(row[9]).startswith("En pares"):
+        claves.append("prefiere_companeros")
+    if row[20] in ("Efectivo", "Muy efectivo"):
+        claves.append("videotutoriales")
+    permitidas = set(json.loads(ESTRATEGIAS.read_text(encoding="utf-8"))["claves_de_perfil"])
+    if not set(claves) <= permitidas:
+        raise ValueError(f"Claves de perfil fuera de la lista cerrada: {sorted(set(claves) - permitidas)}")
+    return {"dimensiones": dimensiones, "claves": claves}
 
 
 def build(source: Path, target: Path) -> int:
+    import openpyxl  # aquí y no arriba: las pruebas de estructurar() corren sin el venv del importador
+
     book = openpyxl.load_workbook(source, read_only=True, data_only=True)
     rows = [row for row in book.active.values if any(value is not None for value in row)]
     if not rows or len(rows[0]) < 31:
@@ -49,6 +88,7 @@ def build(source: Path, target: Path) -> int:
             "habitos": habitos,
             "preferencias": preferencias,
             "recursos": [str(row[10]) + "."],
+            "estructurado": estructurar(row),
         }
         records.append((control, json.dumps(profile, ensure_ascii=False)))
 

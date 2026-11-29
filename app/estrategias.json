@@ -50,6 +50,20 @@
       "revisada_por": null
     },
     {
+      "id": "depurar-paso-a-paso",
+      "titulo": "Depurar como un experimento",
+      "situaciones": ["programacion_y_errores"],
+      "cuando_usar": "El código falla y el alumno cambia cosas al azar.",
+      "accion": "Reproduce el error, lee el mensaje completo y la línea que señala, formula una hipótesis de por qué falla y cambia una sola cosa para probarla.",
+      "justificacion": "Tratar el error con hipótesis y pruebas aisladas encuentra la causa más rápido que los cambios al azar.",
+      "fuente": "Zeller, A. (2009). Why Programs Fail: A Guide to Systematic Debugging (2.ª ed.). Morgan Kaufmann.",
+      "ajuste_por_perfil": {
+        "secuencial": "Sigue el programa línea por línea desde la entrada hasta el error."
+      },
+      "ejemplo": true,
+      "revisada_por": null
+    },
+    {
       "id": "ejemplo-resuelto-y-similar",
       "titulo": "Ejemplo resuelto y luego uno similar",
       "situaciones": ["entender_tema", "preparar_examen", "programacion_y_errores"],
@@ -153,20 +167,6 @@
       "revisada_por": null
     },
     {
-      "id": "si-entonces",
-      "titulo": "Plan «si… entonces…»",
-      "situaciones": ["proyecto_o_entrega", "motivacion_y_presion", "concentracion"],
-      "cuando_usar": "El alumno sabe qué tiene que hacer pero no lo empieza.",
-      "accion": "Escribe una frase con cuándo, dónde y qué: «Si son las 5 de la tarde y estoy en mi escritorio, entonces abro el ejercicio 3».",
-      "justificacion": "Decidir de antemano cuándo y dónde se hará algo aumenta la probabilidad de hacerlo.",
-      "fuente": "Gollwitzer, P. M. (1999). Implementation intentions: Strong effects of simple plans. American Psychologist, 54(7).",
-      "ajuste_por_perfil": {
-        "estudia_ultimo_momento": "Pon el primer «si… entonces…» para mañana, no para el día anterior al examen."
-      },
-      "ejemplo": true,
-      "revisada_por": null
-    },
-    {
       "id": "celular-fuera",
       "titulo": "Celular fuera de la habitación",
       "situaciones": ["concentracion"],
@@ -177,6 +177,20 @@
       "ajuste_por_perfil": {
         "distraccion_celular": "Es tu distractor principal: esta es la primera acción a probar.",
         "videotutoriales": "Si estudias con videos, descárgalos antes y usa la computadora, no el celular."
+      },
+      "ejemplo": true,
+      "revisada_por": null
+    },
+    {
+      "id": "si-entonces",
+      "titulo": "Plan «si… entonces…»",
+      "situaciones": ["proyecto_o_entrega", "motivacion_y_presion", "concentracion"],
+      "cuando_usar": "El alumno sabe qué tiene que hacer pero no lo empieza.",
+      "accion": "Escribe una frase con cuándo, dónde y qué: «Si son las 5 de la tarde y estoy en mi escritorio, entonces abro el ejercicio 3».",
+      "justificacion": "Decidir de antemano cuándo y dónde se hará algo aumenta la probabilidad de hacerlo.",
+      "fuente": "Gollwitzer, P. M. (1999). Implementation intentions: Strong effects of simple plans. American Psychologist, 54(7).",
+      "ajuste_por_perfil": {
+        "estudia_ultimo_momento": "Pon el primer «si… entonces…» para mañana, no para el día anterior al examen."
       },
       "ejemplo": true,
       "revisada_por": null
@@ -206,20 +220,6 @@
       "fuente": "Dunlosky, J., et al. (2013). Improving students' learning with effective learning techniques. Psychological Science in the Public Interest, 14(1). (Marco general; la recomendación concreta es de ejemplo.)",
       "ajuste_por_perfil": {
         "prefiere_companeros": "Una sala de estudio o la biblioteca con un compañero puede servirte de lugar fijo."
-      },
-      "ejemplo": true,
-      "revisada_por": null
-    },
-    {
-      "id": "depurar-paso-a-paso",
-      "titulo": "Depurar como un experimento",
-      "situaciones": ["programacion_y_errores"],
-      "cuando_usar": "El código falla y el alumno cambia cosas al azar.",
-      "accion": "Reproduce el error, lee el mensaje completo y la línea que señala, formula una hipótesis de por qué falla y cambia una sola cosa para probarla.",
-      "justificacion": "Tratar el error con hipótesis y pruebas aisladas encuentra la causa más rápido que los cambios al azar.",
-      "fuente": "Zeller, A. (2009). Why Programs Fail: A Guide to Systematic Debugging (2.ª ed.). Morgan Kaufmann.",
-      "ajuste_por_perfil": {
-        "secuencial": "Sigue el programa línea por línea desde la entrada hasta el error."
       },
       "ejemplo": true,
       "revisada_por": null

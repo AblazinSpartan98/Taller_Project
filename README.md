@@ -70,7 +70,16 @@ python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt          # Windows: .venv\Scripts\pip install -r requirements.txt
 ```
 
-Inicia sesión con la CLI `ant` (`ant auth login`) o define tu propia clave en la terminal, y arranca en modo `api` de forma explícita:
+Lo más cómodo es un archivo `.env` en la raíz del repositorio, que `app/server.py` lee al arrancar (en cualquier sistema). Copia `.env.example` como `.env` y pon tu clave:
+
+```
+BRUJULA_MODO=api
+ANTHROPIC_API_KEY=tu_clave
+```
+
+`.env` está en `.gitignore`, así que la clave se queda solo en tu máquina. Lo que definas en la terminal gana sobre el archivo: con `.env` en modo `api`, `BRUJULA_MODO=demo python3 app/server.py` arranca en demo sin gastar.
+
+Si no quieres archivo, inicia sesión con la CLI `ant` (`ant auth login`) o define tu clave en la terminal, y arranca en modo `api` de forma explícita:
 
 ```bash
 export ANTHROPIC_API_KEY='tu_clave'                # Windows: $env:ANTHROPIC_API_KEY = 'tu_clave'
@@ -84,7 +93,7 @@ BRUJULA_MODO=api .venv/bin/python app/server.py    # Windows: $env:BRUJULA_MODO 
 | `ANTHROPIC_EFFORT` | `low`, `medium`, … | `medium` |
 | `ANTHROPIC_API_KEY` | tu clave (o la sesión de `ant`) | — |
 
-Con un `BRUJULA_MODO` distinto de `demo` o `api`, o en modo `api` sin credenciales, el servidor no arranca y dice por qué. **No guardes la clave en el repositorio.** Con Haiku 5.5 un turno cuesta alrededor de US$0.0005.
+Con un `BRUJULA_MODO` distinto de `demo` o `api`, o en modo `api` sin credenciales, el servidor no arranca y dice por qué. **No guardes la clave en ningún archivo versionado** (solo en `.env`). Con Haiku 5.5 un turno cuesta alrededor de US$0.0005.
 
 ### 3. Reconstruir la base de perfiles (opcional)
 

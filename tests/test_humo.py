@@ -121,5 +121,20 @@ class Humo(unittest.TestCase):
             self.assertNotIn(pedazo, log)
 
 
+class CargarEnv(unittest.TestCase):
+    def test_lee_sin_pisar_la_terminal(self):
+        import tempfile
+        claves = ("BRUJULA_T_A", "BRUJULA_T_B", "BRUJULA_T_C", "BRUJULA_T_YA")
+        os.environ["BRUJULA_T_YA"] = "terminal"
+        self.addCleanup(lambda: [os.environ.pop(k, None) for k in claves])
+        with tempfile.TemporaryDirectory() as tmp:
+            ruta = pathlib.Path(tmp) / ".env"
+            ruta.write_text("# comentario\n\nBRUJULA_T_A = uno\nexport BRUJULA_T_B='dos = 2'\n"
+                            'BRUJULA_T_C="tres"\nBRUJULA_T_YA=archivo\nlinea sin igual\n', encoding="utf-8")
+            server.cargar_env(ruta)
+            server.cargar_env(pathlib.Path(tmp) / "no-existe")  # sin archivo no hace nada
+        self.assertEqual([os.environ.get(k) for k in claves], ["uno", "dos = 2", "tres", "terminal"])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -10,9 +10,28 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
 
-import agente
-import guardrails
-import herramientas
+
+def cargar_env(ruta: Path) -> None:
+    """Lee CLAVE=valor de un .env local sin pisar variables ya definidas en la terminal."""
+    if not ruta.is_file():
+        return
+    for linea in ruta.read_text(encoding="utf-8").splitlines():
+        linea = linea.strip()
+        if linea.startswith("export "):
+            linea = linea[7:].lstrip()
+        if not linea or linea.startswith("#") or "=" not in linea:
+            continue
+        clave, valor = (parte.strip() for parte in linea.split("=", 1))
+        if len(valor) >= 2 and valor[0] == valor[-1] and valor[0] in "'\"":
+            valor = valor[1:-1]
+        os.environ.setdefault(clave, valor)
+
+
+cargar_env(Path(__file__).resolve().parent.parent / ".env")  # antes de importar agente: lee el modelo al cargar
+
+import agente  # noqa: E402
+import guardrails  # noqa: E402
+import herramientas  # noqa: E402
 
 
 ROOT = Path(__file__).resolve().parent
